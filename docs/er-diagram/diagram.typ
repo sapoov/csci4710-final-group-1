@@ -1,4 +1,4 @@
-#import "er-template.typ": er-diagram, er-table, er-rel
+#import "er-template-tufte.typ": er-diagram, er-table, er-rel
 
 #let theme = (
   bg: rgb("#faf4ed"),
