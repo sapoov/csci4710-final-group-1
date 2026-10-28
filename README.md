@@ -12,6 +12,7 @@ In this project, we use a dataset of Spotify tracks ranging over 114 genres[^1] 
 | [`data/dataset.csv`](data/dataset.csv) | Raw Kaggle export (~114k rows)[^1] |
 | [`data/spotify.db`](data/spotify.db) | Generated SQLite database |
 | [`docs/er-diagram/`](docs/er-diagram/) | ER diagram source ([Typst](docs/er-diagram/diagram.typ)) and the rendered [PDF](docs/er-diagram/diagram.pdf) |
+| [`docs/presentation/`](docs/presentation/) | Project slides ([Typst](docs/presentation/slides.typ)) and the rendered [PDF](docs/presentation/slides.pdf) |
 
 ## Schema
 
@@ -51,10 +52,10 @@ Requires Python 3 with `pandas`, `numpy`, and Jupyter.
 jupyter notebook notebook.ipynb
 ```
 
-Run all cells from the repository root. This rebuilds `data/spotify.db` from `data/dataset.csv`. To render the ER diagram:
+Run all cells from the repository root. This rebuilds `data/spotify.db` from `data/dataset.csv`. To render the ER diagram and slides:
 
 ```bash
-typst compile docs/er-diagram/diagram.typ
+cd docs && make
 ```
 
 ## Example Queries
