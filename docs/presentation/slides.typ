@@ -30,7 +30,7 @@
 
 // ---------------------------------------------------------------- 2. the idea
 #slide(
-  title: [From one wide CSV to a normalized database],
+  title: [CSV to database],
   margin: [
     #note(1)[Maharshi Pandya. _Spotify Tracks Dataset_. Kaggle.
     doi:10.34740/KAGGLE/DSV/4372070]
@@ -188,8 +188,7 @@
     the notebook produce the same users and plays.
   ],
 )[
-  Recommendation needs listeners, and the Kaggle data has none. The
-  notebook generates them:
+  We use a small python script to generate 
 
   #v(0.2cm)
   #grid(
