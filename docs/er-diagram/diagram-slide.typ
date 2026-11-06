@@ -24,6 +24,9 @@
 // A table on the left sits one row below its partner on the right, so the
 // key it is joined on (its row 0) lines up with the partner's FK (row 1)
 // and the connector runs straight across.
+//
+// Table numbers follow the README schema order; the slides tag each query
+// with the numbers of the tables it reads.
 #let rh = 0.58
 #let track-genre-y = 3.9
 #let play-y = 7.1
@@ -44,30 +47,30 @@
 
     // kaggle stuff
 
-    er-table("artist", at: (col: 0, y: rh),
+    er-table("artist", num: 3, at: (col: 0, y: rh),
       cols: ("artist_id pk", "artist_name")),
-    er-table("track_artist", at: (col: 1, y: 0),
+    er-table("track_artist", num: 4, at: (col: 1, y: 0),
       cols: ("track_id pk fk", "artist_id pk fk", "position")),
-    er-table("track", at: (col: 2, y: 0),
+    er-table("track", num: 1, at: (col: 2, y: 0),
       cols: ("track_id pk", "track_name", "album_id fk", "duration_ms", "explicit", "popularity")),
-    er-table("track_features", at: (col: 3, y: 0),
+    er-table("track_features", num: 2, at: (col: 3, y: 0),
       cols: ("track_id pk fk", "danceability", "energy", "key", "mode", "loudness",
              "speechiness", "acousticness", "instrumentalness", "liveness",
              "valence", "tempo", "time_signature", "mood drv", "is_instrumental drv")),
 
-    er-table("genre", at: (col: 0, y: track-genre-y + rh),
+    er-table("genre", num: 6, at: (col: 0, y: track-genre-y + rh),
       cols: ("genre_id pk", "genre_name uq")),
-    er-table("track_genre", at: (col: 1, y: track-genre-y),
+    er-table("track_genre", num: 7, at: (col: 1, y: track-genre-y),
       cols: ("track_id pk fk", "genre_id pk fk")),
 
-    er-table("album", at: (col: 2),
+    er-table("album", num: 5, at: (col: 2),
       cols: ("album_id pk", "album_name")),
 
     // added by us stuff..
 
-    er-table("play", at: (col: 1, y: play-y), kind: "app",
+    er-table("play", num: 9, at: (col: 1, y: play-y), kind: "app",
       cols: ("play_id pk", "user_id fk", "track_id fk", "played_at", "ms_played", "completion_ratio drv")),
-    er-table("user", at: (col: 0, y: play-y + rh), kind: "app",
+    er-table("user", num: 8, at: (col: 0, y: play-y + rh), kind: "app",
       cols: ("user_id pk", "created_at")),
   ),
   relations: (

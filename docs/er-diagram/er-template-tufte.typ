@@ -55,8 +55,9 @@
 ///   `(col: n, y: cm)` pins the y position exactly.
 /// - kind: rule style, a key of `theme.kinds` ("default", "added", ...)
 /// - cols: column specs, either "name key key" strings or ("name", "key key") pairs
-#let er-table(name, at: (0, 0), kind: "default", cols: ()) = (
-  name: name, pos: at, kind: kind, cols: cols,
+/// - num: optional reference number, set small and muted before the name
+#let er-table(name, at: (0, 0), kind: "default", cols: (), num: none) = (
+  name: name, pos: at, kind: kind, cols: cols, num: num,
 )
 
 /// A relationship between two endpoints.
@@ -146,7 +147,7 @@
       x = p.at(0)
       y = p.at(1)
     }
-    tbls.push((name: t.name, kind: t.kind, x: x, y: y, cols: cols))
+    tbls.push((name: t.name, num: t.at("num", default: none), kind: t.kind, x: x, y: y, cols: cols))
   }
   let T = (:)
   for t in tbls { T.insert(t.name, t) }
@@ -230,7 +231,10 @@
         stroke: (top: 1.4pt + k.fill, bottom: 0.6pt + th.line), {
           block(width: 100%, height: hh * 1cm,
             stroke: (bottom: 0.4pt + th.line), inset: (x: 0.2cm),
-            align(horizon + left, text(size: 1.1em, fill: k.fill, t.name)))
+            align(horizon + left, {
+              if t.num != none { text(size: 0.85em, fill: th.muted, str(t.num)); h(0.35em) }
+              text(size: 1.1em, fill: k.fill, t.name)
+            }))
           pad(top: 0.05cm, grid(
             columns: (1fr, auto),
             rows: (rh * 1cm,) * t.cols.len(),

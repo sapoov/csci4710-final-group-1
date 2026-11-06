@@ -63,10 +63,15 @@
 })
 
 // A slide: italic title, a main column, and an optional margin column.
-#let slide(title: none, margin: none, body) = {
+// `aside` is set small and muted on the title line, flush right.
+#let slide(title: none, margin: none, aside: none, body) = {
   pagebreak(weak: true)
   if title != none {
-    text(size: 24pt, style: "italic", title)
+    grid(
+      columns: (1fr, auto), align: (left + bottom, right + bottom),
+      text(size: 24pt, style: "italic", title),
+      if aside != none { set text(size: 9.5pt, fill: muted); aside },
+    )
     v(0.6cm)
   }
   if margin == none {
@@ -88,8 +93,13 @@
 }
 
 // A query: question in the main text, SQL set small beneath a hairline.
-#let query(n, question, sql) = block(breakable: false, {
-  text(fill: muted)[Q#n.] + h(0.4em) + question
+// `tables` (e.g. [TB 1, 3, 4]) is set muted at the right of the question.
+#let query(n, question, sql, tables: none) = block(breakable: false, {
+  grid(
+    columns: (1fr, auto), column-gutter: 0.5cm, align: (left, right + top),
+    text(fill: muted)[Q#n.] + h(0.4em) + question,
+    if tables != none { text(size: 9.5pt, fill: muted, tables) },
+  )
   v(0.15cm)
   line(length: 100%, stroke: 0.4pt + hair)
   v(0.1cm)
@@ -100,18 +110,21 @@
 
 // Queries two to a row. `notes` is a list of (marker, body) pairs, set as
 // footnotes at the foot of the slide; put #super[marker] in the question.
-#let query-slide(title, qs, notes: ()) = slide(title: title, {
+// Footnotes at the foot of a slide: a list of (marker, body) pairs.
+#let footnotes(notes) = if notes.len() > 0 {
+  place(bottom + left, dy: -0.15cm, block(width: 100%, {
+    line(length: 4cm, stroke: 0.4pt + hair)
+    v(0.12cm)
+    set text(size: 9.5pt, fill: muted)
+    set par(leading: 0.45em)
+    for (m, body) in notes { [#super(m) #body \ ] }
+  }))
+}
+
+#let query-slide(title, qs, notes: (), aside: none) = slide(title: title, aside: aside, {
   for (i, row) in qs.chunks(2).enumerate() {
     if i > 0 { v(0.45cm) }
     two(row.at(0), row.at(1, default: []))
   }
-  if notes.len() > 0 {
-    place(bottom + left, dy: -0.15cm, block(width: 100%, {
-      line(length: 4cm, stroke: 0.4pt + hair)
-      v(0.12cm)
-      set text(size: 9.5pt, fill: muted)
-      set par(leading: 0.45em)
-      for (m, body) in notes { [#super(m) #body \ ] }
-    }))
-  }
+  footnotes(notes)
 })
