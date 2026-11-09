@@ -154,48 +154,6 @@
   #tbl("mood") splits valence and energy at 0.5.
 ]
 
-// ---------------------------------------------------------------- 6. mood
-// valence × energy split into quadrants, drawn as a small plot.
-#let quad = {
-  let s = 8cm
-  box(width: s + 1.2cm, height: s + 1cm, {
-    place(dx: 1.2cm, dy: 0cm, {
-      // frame: two axes only
-      place(line(start: (0pt, s), end: (s, s), stroke: 0.6pt + ink))
-      place(line(start: (0pt, 0pt), end: (0pt, s), stroke: 0.6pt + ink))
-      // the 0.5 splits
-      place(line(start: (s / 2, 0pt), end: (s / 2, s), stroke: (paint: hair, thickness: 0.6pt, dash: "dashed")))
-      place(line(start: (0pt, s / 2), end: (s, s / 2), stroke: (paint: hair, thickness: 0.6pt, dash: "dashed")))
-      let lab(x, y, t, d) = place(dx: x, dy: y, box(width: s / 2, height: s / 2,
-        align(center + horizon, [#text(size: 17pt, style: "italic", t) \ #text(size: 8.5pt, fill: muted, d)])))
-      lab(0pt, 0pt, "intense", "low valence, high energy")
-      lab(s / 2, 0pt, "happy", "high valence, high energy")
-      lab(0pt, s / 2, "sad", "low valence, low energy")
-      lab(s / 2, s / 2, "calm", "high valence, low energy")
-      set text(size: 9pt, fill: muted)
-      place(dx: -0.4cm, dy: s - 0.2cm, "0")
-      place(dx: s / 2 - 0.2cm, dy: s + 0.15cm, "0.5")
-      place(dx: s - 0.1cm, dy: s + 0.15cm, "1")
-      place(dx: -0.75cm, dy: s / 2 - 0.2cm, "0.5")
-      place(dx: -0.4cm, dy: -0.2cm, "1")
-      place(dx: s / 2 - 0.6cm, dy: s + 0.55cm, text(fill: ink, size: 10pt)[valence →])
-      place(dx: -1.25cm, dy: s / 2 + 1.6cm, rotate(-90deg, origin: top + left, text(fill: ink, size: 10pt)[energy →]))
-    })
-  })
-}
-
-#slide(
-  title: [#tbl("mood"): two features, four words],
-  margin: [
-    Valence is Spotify's measure of musical positiveness; energy of
-    intensity and activity. Splitting each at 0.5 turns two continuous
-    scores into a label a listener would recognise --- and that a query
-    can group by.
-  ],
-)[
-  #align(center, quad)
-]
-
 // ---------------------------------------------------------------- 7. synthetic
 #slide(
   title: [A simulated listening history],
@@ -338,7 +296,37 @@ WHERE tempo BETWEEN :min AND :max
     query parameters; the notebook uses 120 to 130.]),
 ))
 
-// ---------------------------------------------------------------- 11. Q14
+// ---------------------------------------------------------------- 11. Q12–13
+// Q12–14 are in the notebook only, not the README.
+#query-slide([Queries 12–13], aside: table-key, (
+  query(12, [The 10 songs a user-specified user played most recently.#super[4]],
+```sql
+SELECT track.track_name, play.played_at
+FROM play
+JOIN track ON play.track_id = track.track_id
+WHERE play.user_id = :user_id
+ORDER BY play.played_at DESC
+LIMIT 10
+```, tables: tb("play", "track")),
+  query(13, [All tracks, with their albums, by a user-specified artist.#super[5]],
+```sql
+SELECT DISTINCT track.track_name, album.album_name,
+                artist.artist_name
+FROM track
+JOIN track_artist ON track.track_id = track_artist.track_id
+JOIN artist ON track_artist.artist_id = artist.artist_id
+JOIN album ON track.album_id = album.album_id
+WHERE artist.artist_name LIKE :artist_name
+ORDER BY album.album_name, track.track_name
+```, tables: tb("track", "track_artist", "artist", "album")),
+), notes: (
+  ("4", [#tbl(":user_id") is a query parameter; the notebook uses user 1.]),
+  ("5", [The notebook binds #tbl(":artist_name") as #tbl("%Coldplay%"), so
+    #tbl("LIKE") matches any artist name containing it: 16 tracks. The same
+    song shows up once per compilation album it appears on.]),
+))
+
+// ---------------------------------------------------------------- 12. Q14
 // The recommendation query gets a slide of its own: the SQL is set in two
 // columns, each part labelled with what it does, next to its result.
 #let step(n, body) = text(size: 10.5pt, fill: muted, style: "italic")[#n. #body]
@@ -347,7 +335,7 @@ WHERE tempo BETWEEN :min AND :max
   set text(size: 15pt)
   show raw.where(block: true): set text(size: 8pt)
   query(14, [Tracks a user would like, based on the energy, danceability,
-    valence and popularity of their recent plays.#super[4]],
+    valence and popularity of their recent plays.#super[6]],
     tables: tb("play", "track", "track_features"),
     grid(
       columns: (1fr, 1fr), column-gutter: 1.2cm, row-gutter: 0.25cm,
@@ -417,13 +405,13 @@ LIMIT 10;
     ),
   )
   footnotes((
-    ("4", [Weight #tbl("w") is 1 / (1 + days before the user's latest play):
+    ("6", [Weight #tbl("w") is 1 / (1 + days before the user's latest play):
       the latest play counts 1, a play 19 days earlier about 0.05. The taste
       profile leans heavily on the last few plays.]),
   ))
 })
 
-// ---------------------------------------------------------------- 12. data citations
+// ---------------------------------------------------------------- 13. data citations
 #slide(
   title: [Data citations],
   margin: [
