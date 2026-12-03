@@ -178,6 +178,79 @@
   how much of the track was heard.
 ]
 
+// ---------------------------------------------------------------- query chart
+// Table usage follows the TB annotations in CSCI4710 Final Project.pdf.
+// Names are mapped to this presentation's table order, not the PDF's numbering.
+#let query-chart-rows = (
+  ("track",), // Q1
+  ("track", "track_artist", "artist"), // Q2
+  ("track", "track_genre", "genre"), // Q3
+  ("track", "album"), // Q4
+  ("track", "track_features"), // Q5
+  ("track", "track_features", "track_genre", "genre"), // Q6
+  ("track",), // Q7
+  ("track", "track_genre", "genre", "user", "play"), // Q8
+  ("track", "track_genre", "genre", "track_artist", "artist"), // Q9
+  ("track", "play"), // Q10
+  ("track", "track_features"), // Q11
+  ("track", "track_genre", "genre"), // Q12
+  ("track", "track_artist", "artist", "album"), // Q13
+  ("track", "track_features", "user", "play"), // Q14
+  ("track", "track_features", "user", "play"), // Q15
+ )
+
+#slide(title: [Query Chart \#1], {
+  set text(size: 9pt)
+  let headers = table-names.map(name => text(size: 8pt, fill: muted, tbl(name)))
+  table(
+    columns: (1fr, ..table-names.map(_ => 1fr)),
+    rows: 12pt,
+    align: center + horizon,
+    inset: (x: 2pt, y: 1pt),
+    stroke: none,
+    table.header(text(fill: muted)[Query], ..headers),
+    table.hline(stroke: 0.5pt + muted),
+    ..query-chart-rows.enumerate().map(((i, names)) => (
+      [Q#str(i + 1)],
+      ..table-names.map(name => if name in names {
+        box(width: 6pt, height: 6pt, radius: 1pt,
+          fill: if name in ("user", "play") { ours } else { kaggle })
+      } else { [] }),
+      table.hline(stroke: if i == 9 or i == 14 { 0.5pt + muted } else { 0.3pt + hair }),
+    )).flatten(),
+  )
+  v(0.12cm)
+  text(size: 9pt, fill: muted)[Filled cells indicate tables listed in the project PDF.
+    Q1–10: static queries; Q11–15: dynamic queries.]
+})
+
+// ---------------------------------------------------------------- query chart, variant 2
+// The same query-to-table relationships, grouped by table.
+#slide(title: [Query Chart \#2], {
+  set text(size: 11pt)
+  table(
+    columns: (1.6fr, 5fr),
+    rows: 20pt,
+    align: (left + horizon, left + horizon),
+    inset: (x: 8pt, y: 2pt),
+    stroke: none,
+    table.header(text(fill: muted)[Table], text(fill: muted)[Queries using the table]),
+    table.hline(stroke: 0.5pt + muted),
+    ..table-names.map(name => {
+      let c = if name in ("user", "play") { ours } else { kaggle }
+      let queries = query-chart-rows.enumerate().filter(((i, names)) => name in names)
+      (
+        text(fill: c, tbl(name)),
+        queries.map(((i, names)) => [Q#str(i + 1)]).join([, ]),
+        table.hline(stroke: if name in ("track_genre", "play") { 0.5pt + muted } else { 0.3pt + hair }),
+      )
+    }).flatten(),
+  )
+  v(0.12cm)
+  text(size: 9pt, fill: muted)[Same table usage as Query Chart \#1, grouped by table.
+    Q1–10: static queries; Q11–15: dynamic queries.]
+})
+
 // ---------------------------------------------------------------- 8–10. queries
 // Queries in order, four to a slide. A query with a comment gets a
 // superscript; the comment is set as a footnote at the foot of its slide.
