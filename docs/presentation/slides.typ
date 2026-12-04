@@ -196,7 +196,7 @@
   ("track", "track_genre", "genre"), // Q12
   ("track", "track_artist", "artist", "album"), // Q13
   ("track", "track_features", "user", "play"), // Q14
-  ("track", "track_features", "user", "play"), // Q15
+  ("track", "track_artist", "artist"), // Q15: actual SQL lookup
  )
 
 #slide(title: [Query Chart \#1], {
@@ -220,7 +220,7 @@
     )).flatten(),
   )
   v(0.12cm)
-  text(size: 9pt, fill: muted)[Filled cells indicate tables listed in the project PDF.
+  text(size: 9pt, fill: muted)[Filled cells indicate tables listed in the project PDF, with Q15 updated to its actual SQL lookup.
     Q1–10: static queries; Q11–15: dynamic queries.]
 })
 
@@ -484,7 +484,65 @@ LIMIT 10;
   ))
 })
 
-// ---------------------------------------------------------------- 13. data citations
+// ---------------------------------------------------------------- 13. Q15
+#slide(title: [Query 15: song recommendation], aside: table-key, {
+  set text(size: 15pt)
+  query(15, [Recommend similar songs from a selected track or a list of recently played songs.],
+    tables: tb("track", "track_artist", "artist"),
+    grid(
+      columns: (1fr, 1.15fr), column-gutter: 0.9cm,
+      {
+        set text(size: 12pt)
+        set par(leading: 0.42em)
+        step(1)[Represent each song numerically]
+        v(0.08cm)
+        [Use 12 features, including tempo, energy, danceability, duration and popularity. Standardize them so large numerical scales do not dominate.]
+        v(0.23cm)
+        step(2)[Build a musical profile]
+        v(0.08cm)
+        [For one song, use its standardized features. For multiple songs, average their features with larger weights for more recent songs (1, 2, 3, …).]
+        v(0.23cm)
+        step(3)[Find the nearest songs]
+        v(0.08cm)
+        [Compare the profile to every song using cosine distance. Return the closest matches, excluding the input songs.]
+        v(0.23cm)
+        step(4)[Retrieve the database records]
+        v(0.08cm)
+        [SQL joins #tbl("track"), #tbl("track_artist") and #tbl("artist"), matching song title and artist without regard to case.]
+      },
+      {
+        text(size: 10.5pt, fill: muted, style: "italic")[Example: “Hey Jude” — 10 requested recommendations]
+        v(0.15cm)
+        set text(size: 10pt)
+        table(
+          columns: (auto, 1.65fr, 1fr),
+          align: (right, left, left),
+          inset: (x: 3pt, y: 3pt), stroke: none,
+          table.header(text(fill: muted)[\#], text(fill: muted)[Track], text(fill: muted)[Artist]),
+          table.hline(stroke: 0.5pt + muted),
+          ..(
+            ("The Blessing", "Kari Jobe"),
+            ("Do I Have To Say The Words?", "Bryan Adams"),
+            ("Cemetery Gates", "Pantera"),
+            ("I Believe - Live", "Bethel Music"),
+            ("No Longer Slaves (Spontaneous) - Live", "Bethel Music"),
+            ("Our Father", "Bethel Music"),
+            ("Touch Of Heaven - Live", "Hillsong Worship"),
+            ("Child in Time - 1995 Remaster", "Deep Purple"),
+            ("Aqualung", "Jethro Tull"),
+            ("Don't Know What You Got (Till It's Gone)", "Cinderella"),
+          ).enumerate().map(((i, (name, artist))) => (
+            str(i + 1), name, artist, table.hline(stroke: 0.3pt + hair),
+          )).flatten(),
+        )
+        v(0.1cm)
+        text(size: 9pt, fill: muted)[Actual notebook output; track and artist columns shown. The SQL result also includes track IDs, album IDs, duration, explicit status and popularity.]
+      },
+    ),
+  )
+})
+
+// ---------------------------------------------------------------- 14. data citations
 #slide(
   title: [Data citations],
   margin: [
